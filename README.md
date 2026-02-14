@@ -1,73 +1,61 @@
-# React + TypeScript + Vite
+# Tic Tac Toe — N×N
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A scalable Tic Tac Toe game built with **React**, **Zustand**, and **Immer**. Supports any board size from 3×3 up to 10×10.
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **React** — UI and component rendering
+- **Zustand** — lightweight global state management
+- **Immer** — safe, mutation-style state updates inside Zustand
+- **Tailwind CSS** — utility-first styling
 
-## React Compiler
+## Algorithm
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Win detection uses an **O(1) per move** counter approach — no board scanning after each turn.
 
-## Expanding the ESLint configuration
+The store maintains four counter arrays, each bucket holding separate counts for `x` and `o`:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+rowCount[N]      — one counter per row
+colCount[N]      — one counter per column
+diagCount[0]     — main diagonal  (row === col)
+diagCount[1]     — anti-diagonal  (row + col === N - 1)
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+On every `place(row, col)`:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+1. Write the player's piece to `board[row][col]`
+2. Increment `rowCount[row][player]`
+3. Increment `colCount[col][player]`
+4. If `row === col` → increment `diagCount[0][player]`
+5. If `row + col === N - 1` → increment `diagCount[1][player]`
+6. If **any** of the four updated counters hits `N` → that player wins
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```ts
+// actual check from the store
+if (
+  rowCount[row][player] === size ||
+  colCount[col][player] === size ||
+  diagCount[0][player] === size ||
+  diagCount[1][player] === size
+) {
+  draft.winner = player;
+}
+```
+
+**Complexity:** O(1) time per move, O(N) extra space — independent of board size.
+
+## Features
+
+- Adjustable board size (3×3 to 10×10) at runtime
+- Ghost preview on hover showing the current player's symbol
+- Turn indicator that dims the waiting player
+- Instant win and draw detection
+- One-click reset
+
+## Getting Started
+
+```bash
+npm install
+npm run dev
 ```
