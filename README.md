@@ -2,6 +2,10 @@
 
 A scalable Tic Tac Toe game built with **React**, **Zustand**, and **Immer**. Supports any board size from 3×3 up to 10×10.
 
+## Live Demo
+
+[https://rouanis5.github.io/tic-tac-toe/](https://rouanis5.github.io/tic-tac-toe/)
+
 ## Tech Stack
 
 - **React** — UI and component rendering
